@@ -1,0 +1,27 @@
+services:
+  signal-lg-builder:
+    image: signal-lg-builder
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        UID: "${HOST_UID:-1000}"
+        GID: "${HOST_GID:-1000}"
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      - ..:/app
+      - ../local:/out
+      - ${KEYSTORE_PATH:-~/.android/debug.keystore}:/keystore/keystore.jks:ro
+      - gradle-cache:/home/builder/.gradle
+    environment:
+      KEYSTORE_FILE: /keystore/keystore.jks
+      KEYSTORE_PASSWORD: "${KEYSTORE_PASSWORD:-android}"
+      KEY_ALIAS: "${KEY_ALIAS:-androiddebugkey}"
+      KEY_PASSWORD: "${KEY_PASSWORD:-${KEYSTORE_PASSWORD:-android}}"
+      BUILD_VARIANTS: "${BUILD_VARIANTS:-nightly-prod-release play-prod-release}"
+      OUTPUT_NAME: "${OUTPUT_NAME:-}"
+      NIGHTLY_TAG: "${NIGHTLY_TAG:-}"
+      NIGHTLY_URL: "${NIGHTLY_URL:-}"
+
+volumes:
+  gradle-cache:
